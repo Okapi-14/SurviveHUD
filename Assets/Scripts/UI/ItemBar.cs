@@ -1,10 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Bas droite, façon chasse : objet sélectionné au centre, voisins de chaque côté, nom en dessous.
-/// Molette : changer d'objet. F : action de l'objet (utiliser, équiper, recharger, fabriquer).
-/// </summary>
 public class ItemBar : SurvivalUI
 {
     [SerializeField] ItemBarSlot previous;
