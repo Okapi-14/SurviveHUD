@@ -1,12 +1,48 @@
-# SURVIVE — projet de départ
-Unity 6000.3.29f1. Ouvrir ce dossier via Unity Hub. Attendre la compilation : la scène Assets/Survive.unity est générée automatiquement au premier import. Si nécessaire : Survive > Generate starter scene (écrase la scène après confirmation). Ouvrir la scène puis Play. Projet Built-in, primitives, sans assets externes. Dans Player Settings > Active Input Handling, choisir Input Manager (Old) ou Both si nécessaire. Aucun Canvas, UIDocument, EventSystem ou OnGUI fourni.
+# 🪓 SURVIVE : interface d'un FPS de survie
 
-## Commandes de test (hors UI)
-ZQSD/WASD ou flèches, souris, Maj sprint, E ramasser, espace saut, clic gauche attaque, R recharge, 1 pistolet, 2 hache, H bandage, J eau, K ration, C fabriquer hache, F5 recommencer. Tab et Échap émettent des événements, sans écran ni pause tant que les étudiants ne les raccordent pas. Le sac contient six types distincts au maximum, quantités empilables. Le refuge est la tour au fond de la carte. La partie se termine à proximité de son point d'entrée ou à santé zéro.
+**Projet UI/UX réalisé sous Unity 6 (C#, uGUI + TextMeshPro), décembre 2026.**
+Point de départ : un FPS de survie fourni **sans aucune interface**. Mon travail : rendre le jeu lisible et jouable, sans toucher à ses règles.
 
-## API (Survival.Instance)
-Health, Hunger, Thirst, Stamina : 0–100, 100 = bon état. Bleeding, Dead, Won, Equipped, Loaded, MagazineSize, Count(ItemKind), Items (lecture uniquement), Capacity, Occupied, Target (Kind, Quantity), RefugeDistance, Refuge (position). Changed (chaque frame et mutations), Feedback(string,bool), Damaged(float), InventoryRequested, PauseRequested. Abonner dans OnEnable, désabonner dans OnDisable ; initialiser l'affichage immédiatement. Les messages Feedback sont des données de base, libres à reformuler.
-Actions : Use(kind), Equip(kind), Drop(kind), Craft(), Pickup(), Reload(), Restart(), SetMenuOpen(bool) (inventaire, monde actif), SetPaused(bool) (pause réelle). Le curseur est géré par ces deux méthodes. Ne pas modifier Items directement. Le craft consomme 2 bois et 1 pierre, produit une hache. Le pistolet est initialement équipé. Les ennemis sont des capsules de prototype, poursuite simple sans navigation avancée.
+> Le projet de départ (monde, ennemis, système de survie) a été fourni par l'école : voir [PROJET_DE_DEPART.md](PROJET_DE_DEPART.md) et le sujet [TP_ETUDIANTS.md](TP_ETUDIANTS.md). Toute l'interface, dans `Assets/Scripts/UI` et `Assets/Editor/BuildUI.cs`, est mon travail.
 
-## Limites
-Projet généré par code, non compilé ni testé dans Unity ici. Tester avant distribution. Pas de multijoueur, sauvegarde, assets réalistes, sons ni animations avancées. Ne pas régénérer la scène après avoir ajouté l'UI. Les réglages de durée et le barème sont des propositions pédagogiques.
+## Ce que j'ai conçu
+
+- **HUD** : jauges en haut à gauche (santé, endurance toujours visible, satiété, hydratation) et alerte de saignement.
+- **Arme et munitions** en bas à droite, au-dessus d'une **barre d'objets** (molette pour changer, F pour utiliser).
+- **Boussole vers le refuge** en haut à droite, viseur au centre laissé dégagé.
+- **Invite d'interaction** sur l'objet visé et **messages de retour** (sac plein, chargeur vide, recette impossible).
+- **Sac** (Tab) : identifier, utiliser, équiper, déposer, fabriquer la hache.
+- **Pause** (Échap), **écrans de mort et de victoire**, recommencer.
+- **Retour de dégâts** : flash à l'écran.
+
+## Choix de design
+
+- Les infos sont triées en trois niveaux : **permanentes** (santé, endurance, munitions), **contextuelles** (saignement, invite d'interaction, messages) et **à la demande** (sac, détails des objets).
+- Le centre de l'écran reste libre pour viser ; tout le HUD est sur les bords, inspiré de Monster Hunter.
+- L'objet sélectionné et l'arme équipée sont affichés séparément pour ne pas les confondre.
+
+## Architecture
+
+Un script par écran, coordonnés par un routeur :
+
+```
+UIRouter ─┬─ VitalsPanel (VitalBar ×4)
+          ├─ WeaponPanel
+          ├─ ItemBar (ItemBarSlot)
+          ├─ RefugeCompass
+          ├─ InteractionPrompt
+          ├─ InventoryMenu (InventorySlot)
+          ├─ FeedbackToasts (Toast)
+          ├─ DamageFlash
+          └─ EndScreen
+```
+
+Toutes les vues lisent les vraies données de `Survival.Instance` via ses événements : aucun chiffre fictif.
+Le menu **Survive > Build UI** génère les cinq Canvas de la scène (HUD, Sac, Pause, Fin, Messages).
+
+## Lancer le projet
+
+1. Ouvrir le dossier avec Unity Hub (Unity 6000.3.29f1).
+2. Ouvrir `Assets/Survive.unity`, puis Play.
+
+**Contrôles** : ZQSD, souris, Maj sprint, E ramasser, clic gauche attaquer, R recharger, Tab sac, Échap pause.
